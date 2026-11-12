@@ -1,12 +1,12 @@
 # Self-Improving Code Reviewer
 
 A private, local-first code reviewer that **learns which bug-kinds a developer
-actually cares about** — and is designed so it **cannot** improve its score by
-quietly hiding findings.
+actually cares about**, with a scoring rule designed to penalise a reviewer that
+simply reports less.
 
 The learning loop is inspired by Sakana AI's [Darwin-Gödel Machine](https://arxiv.org/abs/2505.22954)
-(an open-ended archive of self-improving variants), with its central failure mode
-— an agent *gaming its own metric* — engineered out from the start.
+(an open-ended archive of self-improving variants), with a fitness function built to
+resist its central failure mode: an agent *gaming its own metric*.
 
 > Extracted as a standalone, dependency-light project from a larger multi-agent
 > system. Pure Python standard library; the only external dependency is a local
@@ -30,7 +30,7 @@ Run it over a git diff and it makes two passes:
    resources. Advisory (WARN); never blocks. Local by default (`--cloud` opts into
    a larger model, with a gate that refuses to send a secret-bearing diff off-device).
 
-## The interesting part: a learning loop that can't be gamed
+## The interesting part: a learning loop built to resist gaming
 
 You rate each finding (`kept` / `edited` / `discarded`). Those ratings feed back
 into the reviewer so it steers toward the bug-kinds you value — **soft-steer only,
@@ -50,7 +50,14 @@ fitness(variant) = acceptance × min(1, volume / baseline)
 
 - **Suppress findings to lift acceptance** → the coverage term collapses → fitness drops.
 - **Flood junk findings** → acceptance collapses → fitness drops.
-- The only way to win is the legitimate one: surface real findings, stay quiet on noise.
+- The intended way to win is the legitimate one: surface real findings, stay quiet on noise.
+
+**Known limits.** The score resists some suppression strategies, not all. If every
+finding is rated and a variant drops exactly the findings that would have been
+rejected, accepted findings divided by the baseline is unchanged, so fitness stays
+level instead of falling. Finding volume also says nothing about missed bugs: recall
+is not measured. Automatic proposal of new variants is not wired up yet; selection
+currently runs over the variants already in the archive.
 
 The mechanics (`reviewer/review_variants.py`):
 

@@ -1,8 +1,9 @@
-# Case study — designing a learning loop that can't game its own metric
+# Case study: designing a learning loop built to resist gaming its own metric
 
 ## One line
-A code reviewer that learns which bugs a developer cares about — built so it
-**can't** raise its score by quietly going silent.
+A code reviewer that learns which bugs a developer cares about, with a score
+designed to penalise a reviewer that quietly goes silent. It resists some
+suppression strategies, not all: see "Known limits" in the README.
 
 ## The problem
 A reviewer that records per-finding feedback (kept / edited / discarded) can, in
